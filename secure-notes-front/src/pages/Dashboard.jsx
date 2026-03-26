@@ -7,13 +7,16 @@ function Dashboard() {
     const [newNote, setNewNote] = useState('');
     const navigate = useNavigate();
 
-    // On récupère l'utilisateur "connecté" depuis le localStorage
-    const user = JSON.parse(localStorage.getItem('user')) || { id: 1, role: 'user' };
+    const user = JSON.parse(localStorage.getItem('user')) ;
     const token = localStorage.getItem('token');
 
     useEffect(() => {
-        fetchNotes();
-    }, []);
+    if (!token) {
+        navigate('/login');
+        return;
+    }
+    fetchNotes();
+}, [token]);
 
     const fetchNotes = async () => {
         try {
@@ -30,11 +33,11 @@ function Dashboard() {
         e.preventDefault();
         try {
             await axios.post('http://localhost:3000/api/notes', {
-                content: newNote,
-                authorId: user.id
-            }, {
-                headers: { Authorization: `Bearer ${token}` }
-            });
+    content: newNote
+}, {
+    headers: { Authorization: `Bearer ${token}` }
+});
+
             setNewNote('');
             fetchNotes();
         } catch (err) {
@@ -62,7 +65,10 @@ function Dashboard() {
         <div>
             <button onClick={handleLogout}>Déconnexion</button>
             <h2>Tableau de bord de {user.email || 'Anonyme'}</h2>
-
+            <nav>
+                {user.role === 'admin'&&(<button onClick={() => navigate('/admin')}>Panneau d'Administration    
+                </button>)}
+            </nav>
             <form onSubmit={handleAddNote} style={{ marginBottom: '20px' }}>
                 <textarea
                     value={newNote}
@@ -78,7 +84,7 @@ function Dashboard() {
                 {notes.map(note => (
                     <div key={note.id} style={{ border: '1px solid gray', margin: '10px 0', padding: '10px' }}>
                         <p dangerouslySetInnerHTML={{ __html: note.content }}></p>
-                        <small>Auteur ID : {note.authorId}</small>
+                        <small>Auteur ID : {note.user_id}</small>
                         <br />
 
                         {user.role === 'admin' && (

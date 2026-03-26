@@ -1,0 +1,5 @@
+function logAdminAction(message) {
+    fs.appendFile('admin_actions.log', logLine, ...)
+}
+// appelé après suppression réussie :
+logAdminAction(`L'admin ${req.user.userId} a supprimé l'utilisateur ${targetId}`);
